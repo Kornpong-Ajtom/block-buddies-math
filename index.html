@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>บล็อกหรรษา — เกมบวก ลบ เลข สำหรับเด็ก</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Kanit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Background decorative clouds & hills -->
+  <div class="sky-bg" aria-hidden="true">
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+    <div class="cloud cloud-3"></div>
+    <div class="hills"></div>
+  </div>
+
+  <!-- Confetti canvas -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <button id="btn-home" class="logo-btn" type="button" title="กลับหน้าแรก">
+        <span class="logo-cubes" aria-hidden="true">
+          <span class="mini-cube c1"></span>
+          <span class="mini-cube c2"></span>
+          <span class="mini-cube c3"></span>
+        </span>
+        <span class="logo-text">บล็อกหรรษา</span>
+      </button>
+
+      <div class="stats-bar">
+        <div class="stat-pill star-pill" title="ดาวที่สะสมได้">
+          <span class="stat-icon">⭐</span>
+          <span id="stat-stars">0</span>
+        </div>
+        <div class="stat-pill streak-pill" title="ตอบถูกต่อเนื่อง">
+          <span class="stat-icon">🔥</span>
+          <span id="stat-streak">0</span>
+        </div>
+      </div>
+
+      <div class="control-pills">
+        <button id="btn-voice" class="icon-btn active" type="button" title="เปิด/ปิดเสียงอ่านโจทย์ภาษาไทย" aria-label="เสียงอ่านโจทย์">
+          🗣️
+        </button>
+        <button id="btn-sfx" class="icon-btn active" type="button" title="เปิด/ปิดเสียงเอฟเฟกต์" aria-label="เสียงเอฟเฟกต์">
+          🔊
+        </button>
+        <button id="btn-gallery" class="pill-btn" type="button">
+          🏆 แก๊งบล็อก
+        </button>
+      </div>
+    </header>
+
+    <!-- SCREEN 1: HOME / SETUP -->
+    <main id="screen-home" class="screen active">
+      <section class="hero-card">
+        <div id="hero-buddies" class="hero-buddies" aria-hidden="true"></div>
+        <h1 class="hero-title">มาบวก ลบ เลข กับแก๊งบล็อกกันเถอะ!</h1>
+        <p class="hero-subtitle">กดที่ตัวบล็อกเพื่อนับทีละก้อนได้นะ เลือกระดับความยากแล้วเริ่มเล่นเลย</p>
+      </section>
+
+      <section class="setup-grid">
+        <!-- Difficulty Selector -->
+        <div class="setup-card">
+          <h2 class="setup-heading">1. เลือกระดับชั้น</h2>
+          <div class="level-grid" id="level-selector">
+            <button type="button" class="level-btn selected" data-level="kinder1">
+              <span class="level-emoji">🐣</span>
+              <span class="level-name">อนุบาลเริ่มต้น</span>
+              <span class="level-desc">เลข 1–5 (ผลไม่เกิน 10)</span>
+            </button>
+            <button type="button" class="level-btn" data-level="kinder2">
+              <span class="level-emoji">🐥</span>
+              <span class="level-name">อนุบาล 3 – ป.1</span>
+              <span class="level-desc">เลข 1–10 (ผลไม่เกิน 20)</span>
+            </button>
+            <button type="button" class="level-btn" data-level="primary1">
+              <span class="level-emoji">🦊</span>
+              <span class="level-name">ประถมต้น (ป.1–ป.2)</span>
+              <span class="level-desc">เลขไม่เกิน 30 (หลักสิบ)</span>
+            </button>
+            <button type="button" class="level-btn" data-level="primary2">
+              <span class="level-emoji">🚀</span>
+              <span class="level-name">ประถม (ป.2–ป.3)</span>
+              <span class="level-desc">เลขไม่เกิน 100 (ท้าทาย!)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Operation & Input Mode -->
+        <div class="setup-card">
+          <h2 class="setup-heading">2. เลือกโหมดโจทย์และวิธีตอบ</h2>
+
+          <div class="option-group">
+            <div class="option-label">ชนิดโจทย์</div>
+            <div class="segmented" id="op-selector">
+              <button type="button" class="seg-btn selected" data-op="add">➕ บวก</button>
+              <button type="button" class="seg-btn" data-op="sub">➖ ลบ</button>
+              <button type="button" class="seg-btn" data-op="mix">🎲 ผสม</button>
+            </div>
+          </div>
+
+          <div class="option-group">
+            <div class="option-label">วิธีตอบคำถาม</div>
+            <div class="segmented" id="input-selector">
+              <button type="button" class="seg-btn selected" data-input="choices">🎯 ตัวเลือก 4 ข้อ</button>
+              <button type="button" class="seg-btn" data-input="keypad">🔢 กดตัวเลขเอง</button>
+            </div>
+          </div>
+
+          <div class="home-actions">
+            <button id="btn-start-game" class="primary-cta" type="button">
+              ▶ เริ่มเล่นเลย!
+            </button>
+            <button id="btn-open-playground" class="secondary-cta" type="button">
+              🧱 สนามต่อบล็อกอิสระ
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- SCREEN 2: GAMEPLAY -->
+    <main id="screen-game" class="screen">
+      <div class="game-top-strip">
+        <div class="round-badge">
+          <span id="game-level-label">อนุบาลเริ่มต้น</span>
+          <span class="dot">•</span>
+          <span>ข้อที่ <strong id="question-counter">1</strong></span>
+        </div>
+
+        <div class="game-tools">
+          <button id="btn-read-aloud" class="tool-chip" type="button" title="อ่านโจทย์อีกครั้ง">
+            🔊 ฟังโจทย์
+          </button>
+          <button id="btn-hint" class="tool-chip hint-chip" type="button" title="ให้บล็อกช่วยนับให้ดู">
+            💡 ช่วยนับ
+          </button>
+          <button id="btn-reset-count" class="tool-chip" type="button" title="ล้างการแตะนับ">
+            🔄 นับใหม่
+          </button>
+          <button id="btn-change-settings" class="tool-chip" type="button">
+            ⚙️ เปลี่ยนระดับ
+          </button>
+        </div>
+      </div>
+
+      <!-- Visual Block Stage -->
+      <section class="stage-card">
+        <div id="helper-banner" class="helper-banner">
+          👆 แตะที่ก้อนบล็อกเพื่อนับทีละก้อนได้เลย!
+        </div>
+
+        <div id="equation-stage" class="equation-stage">
+          <!-- Rendered dynamically: Buddy A, Operator, Buddy B, =, Mystery Box / Result Buddy -->
+        </div>
+
+        <!-- Big clear numeric equation bar -->
+        <div class="equation-readout" id="equation-readout">
+          <span id="eq-a" class="eq-num">3</span>
+          <span id="eq-op" class="eq-op">+</span>
+          <span id="eq-b" class="eq-num">2</span>
+          <span class="eq-eq">=</span>
+          <span id="eq-ans" class="eq-ans">?</span>
+        </div>
+
+        <!-- Feedback Banner -->
+        <div id="feedback-box" class="feedback-box hidden" role="status" aria-live="polite"></div>
+      </section>
+
+      <!-- Answer Controls: Choices OR Keypad -->
+      <section class="answer-area">
+        <div id="choices-panel" class="choices-grid">
+          <!-- 4 big colorful buttons -->
+        </div>
+
+        <div id="keypad-panel" class="keypad-panel hidden">
+          <div class="keypad-display-row">
+            <div id="keypad-display" class="keypad-display">?</div>
+            <button id="btn-keypad-clear" type="button" class="kp-action-btn clear">ลบ</button>
+            <button id="btn-keypad-submit" type="button" class="kp-action-btn submit">ตรวจคำตอบ ✓</button>
+          </div>
+          <div class="keypad-digits" id="keypad-digits">
+            <button type="button" class="kp-btn" data-digit="1">1</button>
+            <button type="button" class="kp-btn" data-digit="2">2</button>
+            <button type="button" class="kp-btn" data-digit="3">3</button>
+            <button type="button" class="kp-btn" data-digit="4">4</button>
+            <button type="button" class="kp-btn" data-digit="5">5</button>
+            <button type="button" class="kp-btn" data-digit="6">6</button>
+            <button type="button" class="kp-btn" data-digit="7">7</button>
+            <button type="button" class="kp-btn" data-digit="8">8</button>
+            <button type="button" class="kp-btn" data-digit="9">9</button>
+            <button type="button" class="kp-btn" data-digit="0">0</button>
+          </div>
+        </div>
+
+        <div id="next-bar" class="next-bar hidden">
+          <button id="btn-next-question" class="primary-cta next-cta" type="button">
+            ข้อต่อไป ➜
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- SCREEN 3: FREE PLAYGROUND -->
+    <main id="screen-playground" class="screen">
+      <div class="playground-card">
+        <div class="playground-header">
+          <div>
+            <h2>🧱 สนามต่อบล็อกอิสระ</h2>
+            <p>กดเพิ่มหรือลดบล็อก แล้วดูแก๊งบล็อกเปลี่ยนร่างกัน!</p>
+          </div>
+          <button id="btn-playground-back" class="tool-chip" type="button">⬅ กลับหน้าแรก</button>
+        </div>
+
+        <div class="playground-stage">
+          <div id="playground-buddy-slot" class="playground-buddy-slot"></div>
+        </div>
+
+        <div class="playground-controls">
+          <button id="pg-sub-10" class="pg-btn minus" type="button">-10</button>
+          <button id="pg-sub-1" class="pg-btn minus big" type="button">-1</button>
+          <div id="pg-number-badge" class="pg-number-badge">5</div>
+          <button id="pg-add-1" class="pg-btn plus big" type="button">+1</button>
+          <button id="pg-add-10" class="pg-btn plus" type="button">+10</button>
+        </div>
+
+        <div class="playground-quick-nums" id="pg-quick-nums"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL: BLOCK BUDDIES GALLERY & ACHIEVEMENTS -->
+  <div id="gallery-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="gallery-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="gallery-title">🏆 สมุดสะสมแก๊งบล็อก</h2>
+          <p class="modal-sub">ตอบถูกเพื่อเก็บดาวและปลดล็อกเพื่อนบล็อกให้ครบทุกตัว! (แตะตัวที่ปลดล็อกแล้วเพื่อทักทายได้นะ)</p>
+        </div>
+        <button id="btn-close-gallery" class="close-btn" type="button" aria-label="ปิด">✕</button>
+      </div>
+
+      <div class="gallery-summary">
+        <span>⭐ ดาวทั้งหมด: <strong id="gallery-stars">0</strong></span>
+        <span>✅ ตอบถูกทั้งหมด: <strong id="gallery-correct">0</strong> ข้อ</span>
+        <span>🔥 สถิติต่อเนื่องสูงสุด: <strong id="gallery-best-streak">0</strong></span>
+      </div>
+
+      <div id="gallery-grid" class="gallery-grid"></div>
+
+      <div class="modal-footer">
+        <button id="btn-reset-progress" class="danger-link" type="button">รีเซ็ตความก้าวหน้า</button>
+        <button id="btn-close-gallery-bottom" class="pill-btn" type="button">กลับไปเล่นต่อ</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="sound.js"></script>
+  <script src="characters.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
